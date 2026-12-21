@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import lifeline from "../data/lifeline.json";
 
 export const REPO_DEPLOY_URL =
   "https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2FDeontewattsV1%2FCollaborate.asciidoc&root-directory=web%2Fdev-guild&env=GOOGLE_GENERATIVE_AI_API_KEY,GUILD_OWNER_TOKEN&envDescription=Free%20Gemini%20API%20key%20from%20Google%20AI%20Studio%20and%20your%20private%20group%20chat%20passphrase.&envLink=https%3A%2F%2Fgithub.com%2FDeontewattsV1%2FCollaborate.asciidoc%2Fblob%2Fmain%2Fdocs%2FDEV-GUILD.md&project-name=dev-guild&repository-name=dev-guild";
@@ -128,6 +129,47 @@ export function ProfileSheet({ badge, profile, demoMode, groupMemberSet, onClose
           <div><h3>Voice</h3><p>{profile.voice}</p></div>
           <div><h3>Quirk</h3><p>{profile.quirk}</p></div>
           <div><h3>Expertise</h3><p>{profile.expertise}</p></div>
+          {profile.details ? (
+            <div className="contact-details">
+              <details open>
+                <summary>API</summary>
+                <p><strong>Base</strong> <code>{profile.details.api.baseUrl}</code></p>
+                <p><strong>Auth</strong> {profile.details.api.auth}</p>
+                {profile.details.api.note ? <p>{profile.details.api.note}</p> : null}
+                <pre>{JSON.stringify(profile.details.api.example, null, 2)}</pre>
+              </details>
+              <details>
+                <summary>Schemas</summary>
+                <p><strong>Request</strong></p>
+                <pre>{JSON.stringify(profile.details.schemas.request, null, 2)}</pre>
+                {profile.details.schemas.response ? (
+                  <>
+                    <p><strong>Response</strong></p>
+                    <pre>{JSON.stringify(profile.details.schemas.response, null, 2)}</pre>
+                  </>
+                ) : null}
+              </details>
+              <details>
+                <summary>MCP</summary>
+                <p><strong>{profile.details.mcp.server}</strong> · {profile.details.mcp.transport}</p>
+                {profile.details.mcp.command ? <p><code>{profile.details.mcp.command}</code></p> : null}
+                {(profile.details.mcp.tools || []).map((tool) => (
+                  <details key={tool.name} className="mcp-tool">
+                    <summary>{tool.name}</summary>
+                    <pre>{JSON.stringify(tool.inputSchema || { required: tool.required || [] }, null, 2)}</pre>
+                  </details>
+                ))}
+              </details>
+            </div>
+          ) : profile.kind !== "owner" && (!profile.lifeline || profile.lifeline === lifeline.id) ? (
+            <div className="lifeline">
+              <h3>{lifeline.title}</h3>
+              <p className="lifeline-activation">
+                <strong>Lifeline:</strong> activate with {lifeline.activation.requirement.toLowerCase()} ({lifeline.activation.primaryEnv}
+                {lifeline.activation.alternatives.length ? ", or " + lifeline.activation.alternatives.join(", ") : ""}).
+              </p>
+            </div>
+          ) : null}
           {profile.join ? (
             <div>
               <h3>How it joins</h3>
@@ -165,11 +207,11 @@ export function DemoSheet({ characters, onClose, onOpenDM }) {
           <button type="button" className="ios-text-btn" onClick={onClose}>Done</button>
         </div>
         <p className="presence" style={{ marginTop: 0 }}>
-          Chatting with {characters.length} guild characters powered by free{" "}
+          {characters.length} contacts are listed. The demo group chat still speaks with the five live demo agents, powered by free{" "}
           <code>gemini-3.5-flash-lite</code>. Turns stay in your browser session and never persist across visitors.
         </p>
         <div className="member-list">
-          {characters.map((c) => (
+          {characters.slice(0, 40).map((c) => (
             <div className="member-item" key={c.id}>
               <Avatar avatar={c.avatar} emoji={c.emoji} color={c.color} name={c.name} size="sm" />
               <div className="member-meta">
